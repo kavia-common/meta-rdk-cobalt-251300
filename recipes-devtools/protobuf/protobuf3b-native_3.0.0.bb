@@ -28,7 +28,7 @@ RCONFLICTS_${PN} = "protobuf protobuf-compiler protobuf-dev protobuf-lite"
 
 PV = "3.0.0-beta-3+git${SRCPV}"
 
-SRC_URI = "git://github.com/protocolbuffers/protobuf.git"
+SRC_URI = "git://github.com/protocolbuffers/protobuf.git;protocol=https;branch=main"
 
 EXTRA_OECONF += " --with-protoc=echo"
 
