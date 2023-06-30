@@ -19,6 +19,7 @@ SRC_URI  = "git://cobalt.googlesource.com/cobalt.git;protocol=https;name=cobalt;
 SRC_URI += "${STARBOARD_SRC_URI};destsuffix=starboard;name=starboard"
 SRC_URI += "file://23/0001-Include-RDK-platforms.patch"
 SRC_URI_append_rpi = " file://0005-changes-for-wayland.patch"
+SRC_URI += "file://0006-backspace-to-esc.patch;patchdir=${WORKDIR}/starboard"
 
 PR = "2"
 SRCREV_cobalt = "23.lts.${PR}"
