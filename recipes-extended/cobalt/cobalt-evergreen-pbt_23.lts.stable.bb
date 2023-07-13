@@ -10,18 +10,18 @@ FILESEXTRAPATHS_prepend := "${THISDIR}/evergreen:"
 DEPENDS += "unzip-native breakpad-native"
 OVERRIDES_append = ":${TARGET_FPU}"
 
-CRX_FILE_arm_hard = "cobalt_evergreen_3.2.1_arm-hardfp_sbversion-13_release_20221104005818.crx"
-DBG_FILE_arm_hard = "libcobalt_3.2.1_unstripped_arm-hardfp_sbversion-13_release_ede2f6ed34a18e55.tar.gz"
-CRX_FILE_SHA256SUM_arm_hard = "67da553015e5f90e6ee9279615b342e6be311dcfb4d1cb54128d57d9d924499b"
-DBG_FILE_SHA256SUM_arm_hard = "8c7dcca961ce2564ba9f46382cd209feed535a2e170511530d51eaa5a7d06eaa"
+CRX_FILE_arm_hard = "cobalt_evergreen_3.4.6_arm-hardfp_sbversion-14_release_20230331190226.crx"
+DBG_FILE_arm_hard = "libcobalt_3.4.6_unstripped_arm-hardfp_sbversion-14_release_781362e856d72930.tar.gz"
+CRX_FILE_SHA256SUM_arm_hard = "9269ef359333ed5151749fd8d3949697f40c1c06b91cf1c7d881701966a89a1f"
+DBG_FILE_SHA256SUM_arm_hard = "64f43b94cdc109824c2114d12a83e45b3e6f5228d5fb6a00f9f62ac3fa28c3f7"
 
-CRX_FILE_aarch64 = "cobalt_evergreen_3.2.1_arm64_sbversion-13_release_20221104005818.crx"
-DBG_FILE_aarch64 = "libcobalt_3.2.1_unstripped_arm64_sbversion-13_release_278d4e0e0c594fc4.tar.gz"
-CRX_FILE_SHA256SUM_aarch64 = "4d4bb8f6adf6bda22d7d3e9388b082f0ec15893e87ca446906877141f4775e30"
-DBG_FILE_SHA256SUM_aarch64 = "38b0baac2340288078c94d95738bc130ce6c420b68306d7b7c940088f21344e5"
+CRX_FILE_aarch64 = "cobalt_evergreen_3.4.6_arm64_sbversion-14_release_20230331190226.crx"
+DBG_FILE_aarch64 = "libcobalt_3.4.6_unstripped_arm64_sbversion-14_release_c2d5647959769efb.tar.gz"
+CRX_FILE_SHA256SUM_aarch64 = "37afea57fd1e727c877aa3448f83a21a93c5e079cd5b70d684ed7c8296b8039f"
+DBG_FILE_SHA256SUM_aarch64 = "f1cdf74926def995a823d7d17560a3a8ea09488d790eced812b0669da1d66add"
 
-PV = "3.2.1"
-YT_BASE_URI = "https://github.com/youtube/cobalt/releases/download/23.lts.2"
+PV = "3.4.6"
+YT_BASE_URI = "https://github.com/youtube/cobalt/releases/download/23.lts.4"
 SRC_URI  = "${YT_BASE_URI}/${CRX_FILE};name=cobalt"
 SRC_URI += "${YT_BASE_URI}/${DBG_FILE};name=cobalt_debug;subdir=debug_syms"
 SRC_URI += "file://COBALT_LICENSE"
@@ -60,28 +60,19 @@ do_install() {
     mkdir -p ${D}${datadir}${COBALT_APP_DIR}/content/ssl/
     ln -s /etc/ssl/certs ${D}${datadir}${COBALT_APP_DIR}/content/ssl/certs
 
-    install -d "${D}${datadir}${COBALT_APP_DIR}/lib/.debug/"
-    install -m 0755 ${WORKDIR}/debug_syms/tmp/cobalt-evergreen-snapshot/*/symbols/libcobalt.so ${D}${datadir}${COBALT_APP_DIR}/lib/.debug/
+    #intensionally installing unstripped libcobalt.so, So symbol generation step will make use of debug libcobalt.so
+    install -d "${D}${datadir}${COBALT_APP_DIR}/lib/"
+    install -m 0755 ${WORKDIR}/debug_syms/tmp/cobalt-evergreen-snapshot/*/symbols/libcobalt.so ${D}${datadir}${COBALT_APP_DIR}/lib/
 }
 
-PACKAGE_PREPROCESS_FUNCS += "dump_debug_symbols"
-dump_debug_symbols () {
-    machine_dir="${@d.getVar('MACHINE', True)}"
-    mkdir -p ${TMPDIR}/deploy/breakpad_symbols/$machine_dir
-
-    binary="${D}${datadir}${COBALT_APP_DIR}/lib/.debug/libcobalt.so"
-    bbnote "Dumping symbols from $binary"
-    dump_syms "${binary}" > "${TMPDIR}/deploy/breakpad_symbols/$machine_dir/$(basename "$binary").sym" || echo "dump_syms finished with errorlevel $?"
-}
 
 FILES_${PN}  = "${datadir}${COBALT_APP_DIR}/content/*"
 FILES_${PN} += "${datadir}${COBALT_APP_DIR}/manifest.json"
 FILES_${PN} += "${datadir}${COBALT_APP_DIR}/lib/libcobalt.so"
-FILES_${PN}-dbg += "${datadir}${COBALT_APP_DIR}/lib/.debug/libcobalt.so"
 FILES_SOLIBSDEV = ""
 
-INSANE_SKIP_${PN} += "dev-so libdir"
-INSANE_SKIP_${PN}-dbg += "dev-so libdir"
+INSANE_SKIP_${PN} += "dev-so "
+INSANE_SKIP_${PN}-dbg += "dev-so "
 
 PROVIDES = "virtual/cobalt-evergreen"
 RPROVIDES_${PN} = "virtual/cobalt-evergreen"
